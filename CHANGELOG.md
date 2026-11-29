@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New `alert_min_failed_regions` variable, default `2`: the number of checker locations that must report a failed check before the alert fires.
+- `uptime_check_period` accepts only `60s`, `300s`, `600s` and `900s`.
+
+### Changed
+
+- **Breaking:** The alert fires when at least `alert_min_failed_regions` checker locations fail, instead of when every location fails.
+- **Breaking:** `uptime_check_period` defaults to `300s` instead of `60s`, as documented.
+- **Breaking:** `alert_threshold_duration` defaults to `300s` instead of `60s`.
+
+### Deprecated
+
+- `alert_threshold_value` now defaults to `null`; setting it keeps the 1.x alert condition.
+
 ## [1.1.0] - 2025-12-12
 
 [Compare with previous version](https://github.com/sparkfabrik/terraform-sparkfabrik-gcp-http-monitoring/compare/1.0.0...1.1.0)

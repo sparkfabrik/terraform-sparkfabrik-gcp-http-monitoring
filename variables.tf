@@ -17,8 +17,13 @@ variable "uptime_monitoring_path" {
 
 variable "uptime_check_period" {
   type        = string
-  description = "How often, in seconds, the uptime check is performed. Currently, the only supported values are 60s (1 minute), 300s (5 minutes), 600s (10 minutes), and 900s (15 minutes). Defaults to 300s."
-  default     = "60s"
+  description = "How often, in seconds, the uptime check is performed. Currently, the only supported values are 60s (1 minute), 300s (5 minutes), 600s (10 minutes), and 900s (15 minutes). Each run is billed once per checker location."
+  default     = "300s"
+
+  validation {
+    condition     = contains(["60s", "300s", "600s", "900s"], var.uptime_check_period)
+    error_message = "The uptime check period must be one of 60s, 300s, 600s or 900s."
+  }
 }
 
 variable "uptime_check_timeout" {
@@ -52,14 +57,25 @@ variable "uptime_monitoring_headers" {
 
 variable "alert_threshold_duration" {
   type        = string
-  description = "The amount of time that a time series must violate the threshold to be considered failing. Currently, only values that are a multiple of a minute--e.g., 0, 60, 120, or 300 seconds--are supported."
-  default     = "60s"
+  description = "How long the alert condition must hold before an incident opens. Only multiples of a minute are supported, e.g. 0, 60, 120 or 300 seconds. The default of 300s, with the default check period, needs a failure in two consecutive runs and ignores a single failed run."
+  default     = "300s"
+}
+
+variable "alert_min_failed_regions" {
+  type        = number
+  description = "The alert fires when at least this many checker locations report a failed check. Ignored when `alert_threshold_value` is set."
+  default     = 2
+
+  validation {
+    condition     = var.alert_min_failed_regions >= 1
+    error_message = "The alert_min_failed_regions value must be at least 1."
+  }
 }
 
 variable "alert_threshold_value" {
   type        = number
-  description = "A value against which to compare the time series."
-  default     = 1
+  description = "Deprecated, use `alert_min_failed_regions`. When set, the alert keeps the condition of version 1.x: it fires when fewer than this many checker locations report a passed check."
+  default     = null
 }
 
 variable "alert_notification_channels" {

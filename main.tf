@@ -2,9 +2,10 @@
 # LOCALS
 # ------
 locals {
-  suffix                          = var.uptime_monitoring_path != "/" ? var.uptime_monitoring_path : ""
-  uptime_monitoring_display_name  = var.uptime_monitoring_display_name != "" ? "${var.uptime_monitoring_display_name} - ${var.uptime_monitoring_host}${local.suffix}" : "${var.uptime_monitoring_host}${local.suffix}"
-  alert_display_name              = var.alert_display_name != "" ? var.alert_display_name : "Failure of uptime check for: ${local.uptime_monitoring_display_name}"
+  suffix                         = var.uptime_monitoring_path != "/" ? var.uptime_monitoring_path : ""
+  uptime_monitoring_display_name = var.uptime_monitoring_display_name != "" ? "${var.uptime_monitoring_display_name} - ${var.uptime_monitoring_host}${local.suffix}" : "${var.uptime_monitoring_host}${local.suffix}"
+  alert_display_name             = var.alert_display_name != "" ? var.alert_display_name : "Failure of uptime check for: ${local.uptime_monitoring_display_name}"
+  alert_legacy_condition         = var.alert_threshold_value != null
 }
 
 # Fetch information from Kubernetes secret if they are needed
@@ -100,8 +101,8 @@ resource "google_monitoring_alert_policy" "failure_alert" {
   conditions {
     condition_threshold {
       filter          = "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"${google_monitoring_uptime_check_config.https_uptime.uptime_check_id}\" AND resource.type=\"uptime_url\""
-      comparison      = "COMPARISON_LT"
-      threshold_value = var.alert_threshold_value
+      comparison      = local.alert_legacy_condition ? "COMPARISON_LT" : "COMPARISON_GE"
+      threshold_value = local.alert_legacy_condition ? var.alert_threshold_value : var.alert_min_failed_regions
       duration        = var.alert_threshold_duration
       trigger {
         count = 1
@@ -109,7 +110,7 @@ resource "google_monitoring_alert_policy" "failure_alert" {
       aggregations {
         alignment_period     = "1200s"
         per_series_aligner   = "ALIGN_NEXT_OLDER"
-        cross_series_reducer = "REDUCE_COUNT_TRUE"
+        cross_series_reducer = local.alert_legacy_condition ? "REDUCE_COUNT_TRUE" : "REDUCE_COUNT_FALSE"
         group_by_fields      = []
       }
     }
