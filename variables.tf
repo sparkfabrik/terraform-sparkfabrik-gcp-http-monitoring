@@ -67,8 +67,8 @@ variable "alert_min_failed_regions" {
   default     = 2
 
   validation {
-    condition     = var.alert_min_failed_regions >= 1
-    error_message = "The alert_min_failed_regions value must be at least 1."
+    condition     = var.alert_min_failed_regions >= 1 && floor(var.alert_min_failed_regions) == var.alert_min_failed_regions
+    error_message = "The alert_min_failed_regions value must be a whole number of at least 1."
   }
 }
 
