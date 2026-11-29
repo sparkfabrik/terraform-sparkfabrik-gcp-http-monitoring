@@ -101,8 +101,8 @@ resource "google_monitoring_alert_policy" "failure_alert" {
   conditions {
     condition_threshold {
       filter          = "metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"${google_monitoring_uptime_check_config.https_uptime.uptime_check_id}\" AND resource.type=\"uptime_url\""
-      comparison      = local.alert_legacy_condition ? "COMPARISON_LT" : "COMPARISON_GE"
-      threshold_value = local.alert_legacy_condition ? var.alert_threshold_value : var.alert_min_failed_regions
+      comparison      = local.alert_legacy_condition ? "COMPARISON_LT" : "COMPARISON_GT"
+      threshold_value = local.alert_legacy_condition ? var.alert_threshold_value : var.alert_min_failed_regions - 1
       duration        = var.alert_threshold_duration
       trigger {
         count = 1

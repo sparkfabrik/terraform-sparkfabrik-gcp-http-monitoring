@@ -57,7 +57,7 @@ variable "uptime_monitoring_headers" {
 
 variable "alert_threshold_duration" {
   type        = string
-  description = "How long the alert condition must hold before an incident opens. Only multiples of a minute are supported, e.g. 0, 60, 120 or 300 seconds. The default of 300s, with the default check period, needs a failure in two consecutive runs and ignores a single failed run."
+  description = "How long the alert condition must hold before an incident opens. Only multiples of a minute are supported, e.g. 0, 60, 120 or 300 seconds. See the README for how it combines with the check period."
   default     = "300s"
 }
 

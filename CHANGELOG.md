@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Breaking:** The alert fires when at least `alert_min_failed_regions` checker locations fail, instead of when every location fails.
+- **Breaking:** The alert fires when at least `alert_min_failed_regions` checker locations fail, instead of when every location fails. The condition uses `COMPARISON_GT`, the only comparison Cloud Monitoring supports besides `COMPARISON_LT`.
 - **Breaking:** `uptime_check_period` defaults to `300s` instead of `60s`, as documented.
 - **Breaking:** `alert_threshold_duration` defaults to `300s` instead of `60s`.
 

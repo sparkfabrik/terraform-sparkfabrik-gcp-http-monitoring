@@ -12,7 +12,17 @@ This module is provided without any kind of warranty and is GPL3 licensed.
 
 The check runs every `300s` from three checker locations (`USA_VIRGINIA`, `EUROPE` and `ASIA_PACIFIC`), the minimum Google accepts. Google bills each run once per location, at `$0.30` per 1,000 executions beyond 1 million free executions per project each month. One check then costs about `$7.78` per 30-day month, against about `$38.88` at `60s`. See [Google Cloud Observability pricing](https://cloud.google.com/stackdriver/pricing).
 
-The alert fires when at least two locations (`alert_min_failed_regions`) report a failed check for `300s` (`alert_threshold_duration`). One location failing, or a single failed run, does not open an incident. Alert policies on uptime metrics are not charged.
+The alert counts the locations whose latest result, within the last 20 minutes, is a failure. It opens an incident when at least two locations (`alert_min_failed_regions`) stay failed for `300s` (`alert_threshold_duration`). Alert policies on uptime metrics are not charged.
+
+How the alert behaves with the default `300s` duration:
+
+| Case | `60s` period | `300s` period (default) | `600s` or `900s` period |
+| ---- | ------------ | ----------------------- | ----------------------- |
+| One location fails | No incident | No incident | No incident |
+| Two locations fail one run, then pass | No incident | No incident: the failures are replaced within one period | Incident possible: a failed result stays the latest for longer than `300s` |
+| Two locations fail and keep failing | Incident after about 5 to 6 minutes | Incident after about 5 to 10 minutes | Incident after up to about 15 or 20 minutes |
+
+Times are counted from the start of the outage and add Cloud Monitoring's processing delay. A location that stops reporting drops out of the count after 20 minutes, so missing data never opens an incident. An open incident closes once fewer than two locations report a failure, normally after the next passing run.
 
 Setting the deprecated `alert_threshold_value` keeps the 1.x condition, which fires when fewer than that many locations report a passed check.
 
@@ -39,7 +49,7 @@ Setting the deprecated `alert_threshold_value` keeps the 1.x condition, which fi
 | <a name="input_alert_display_name"></a> [alert\_display\_name](#input\_alert\_display\_name) | A human-friendly name for the alert policy. Used for monitoring display\_name. | `string` | `""` | no |
 | <a name="input_alert_min_failed_regions"></a> [alert\_min\_failed\_regions](#input\_alert\_min\_failed\_regions) | The alert fires when at least this many checker locations report a failed check. Ignored when `alert_threshold_value` is set. | `number` | `2` | no |
 | <a name="input_alert_notification_channels"></a> [alert\_notification\_channels](#input\_alert\_notification\_channels) | Identifies the notification channels to which notifications should be sent when incidents are opened or closed. The syntax of the entries in this field is projects/[PROJECT\_ID]/notificationChannels/[CHANNEL\_ID] | `list(string)` | n/a | yes |
-| <a name="input_alert_threshold_duration"></a> [alert\_threshold\_duration](#input\_alert\_threshold\_duration) | How long the alert condition must hold before an incident opens. Only multiples of a minute are supported, e.g. 0, 60, 120 or 300 seconds. The default of 300s, with the default check period, needs a failure in two consecutive runs and ignores a single failed run. | `string` | `"300s"` | no |
+| <a name="input_alert_threshold_duration"></a> [alert\_threshold\_duration](#input\_alert\_threshold\_duration) | How long the alert condition must hold before an incident opens. Only multiples of a minute are supported, e.g. 0, 60, 120 or 300 seconds. See the README for how it combines with the check period. | `string` | `"300s"` | no |
 | <a name="input_alert_threshold_value"></a> [alert\_threshold\_value](#input\_alert\_threshold\_value) | Deprecated, use `alert_min_failed_regions`. When set, the alert keeps the condition of version 1.x: it fires when fewer than this many checker locations report a passed check. | `number` | `null` | no |
 | <a name="input_auth_k8s_configmap"></a> [auth\_k8s\_configmap](#input\_auth\_k8s\_configmap) | If your application is behind a basic auth, here you can specify the name of the Kubernetes configmap that contains the credentials. You have to specify the keys for the username and password. | <pre>object({<br>    name         = string<br>    namespace    = string<br>    username_key = string<br>    password_key = string<br>  })</pre> | `null` | no |
 | <a name="input_auth_k8s_secret_basic_auth"></a> [auth\_k8s\_secret\_basic\_auth](#input\_auth\_k8s\_secret\_basic\_auth) | If your application is behind a basic auth, here you can specify the name of the Kubernetes secret that contains the basic auth credentials. If you do not specify the `username_key` and `password_key`, the secret must contains the `username` and `password` keys as defined in the `kubernetes.io/basic-auth` type (https://kubernetes.io/docs/concepts/configuration/secret/#basic-authentication-secret). | <pre>object({<br>    name         = string<br>    namespace    = string<br>    username_key = optional(string, "username")<br>    password_key = optional(string, "password")<br>  })</pre> | `null` | no |
