@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-29
+
+[Compare with previous version](https://github.com/sparkfabrik/terraform-sparkfabrik-gcp-http-monitoring/compare/1.1.0...2.0.0)
+
 ### Added
 
 - New `alert_min_failed_regions` variable, default `2`: the number of checker locations that must report a failed check before the alert fires.
