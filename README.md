@@ -22,7 +22,7 @@ How the alert behaves with the default `300s` duration:
 | Two locations fail one run, then pass | No incident | No incident: the failures are replaced within one period | Incident possible: a failed result stays the latest for longer than `300s` |
 | Two locations fail and keep failing | Incident after about 5 to 6 minutes | Incident after about 5 to 10 minutes | Incident after up to about 15 or 20 minutes |
 
-Times are counted from the start of the outage and add Cloud Monitoring's processing delay. A location that stops reporting drops out of the count after 20 minutes, so missing data never opens an incident. An open incident closes once fewer than two locations report a failure, normally after the next passing run.
+Times are counted from the start of the outage and add Cloud Monitoring's processing delay. A location that stops reporting drops out of the alignment window after 20 minutes, but its last failed result can still contribute to an incident before then. An open incident normally closes after passing results bring the failed-location count below two. If all locations stop reporting, the reduced series becomes absent, and the policy's default missing-data behavior keeps an existing incident open until auto-close (seven days by default).
 
 Setting the deprecated `alert_threshold_value` keeps the 1.x condition, which fires when fewer than that many locations report a passed check.
 
